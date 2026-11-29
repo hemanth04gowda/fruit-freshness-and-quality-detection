@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🍏 Fruit Freshness Detection & USDA Quality Grading System
 
 An industrial-grade computer vision and edge deep-learning solution for automated fruit quality inspection, freshness grading, and blemish quantification adhering strictly to **USDA Fresh Market Fruit Standards (Title 7 CFR Part 51)**.
@@ -91,3 +92,7 @@ python fruit_grading_system/run_demo.py --augment-demo --image "sample_apple.jpg
 ```bash
 python -m unittest fruit_grading_system/tests/test_pipeline.py
 ```
+=======
+# fruit-freshness-and-quality-detection
+Fruit freshness detection and quality grading using computer vision and deep learning
+>>>>>>> b73ec5a93534fb7d26cfb12fe7702c175705641f
