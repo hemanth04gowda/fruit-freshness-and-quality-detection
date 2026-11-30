@@ -927,17 +927,15 @@ if nav_page == "Home":
                         freshness_label = "N/A"
                     elif analysis.freshness == "Rotten":
                         freshness_label = "Rotten"
+                    elif analysis.freshness == "Moderate" or blemish_pct > 8.0 or browning_pct > 12.0:
+                        freshness_label = "Moderate"
                     else:
-                        # 3-Tier Freshness: Fresh, Moderate, or Rotten
-                        if blemish_pct > 8.0 or browning_pct > 12.0:
-                            freshness_label = "Moderate"
-                        else:
-                            freshness_label = "Fresh"
+                        freshness_label = "Fresh"
 
                     detection_successful = True
                 except Exception as err:
-                    # Seamlessly fall over to offline custom neural pipeline
-                    pass
+                    # Continue only when a local trained model is configured.
+                    st.warning(f"Vision API request failed ({type(err).__name__}); trying the local model if available.")
 
             # Fallback: Local Custom Neural Pipeline
             if not detection_successful:
