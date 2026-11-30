@@ -55,6 +55,8 @@ from fruit_grading_system.run_demo import find_default_model  # type: ignore
 from fruit_grading_system.core.preprocessor import FruitSegmenter  # type: ignore
 from fruit_grading_system.core.color_analyzer import ColorAnalyzer  # type: ignore
 from fruit_grading_system.core.contour_analyzer import ContourAnalyzer  # type: ignore
+import inspect
+
 
 # =============================================================
 # 1. STREAMLIT PAGE CONFIG & AGRI-TECH EMERALD THEME
@@ -692,6 +694,7 @@ def render_upload_section():
 </div>""", unsafe_allow_html=True)
 
 
+
 def render_detection_card(
     image_rgb: np.ndarray,
     fruit_name: str,
@@ -701,50 +704,54 @@ def render_detection_card(
     visual_reason: str,
     annotated_box_rgb: np.ndarray = None
 ):
-    """Renders prominent Detection Result Card."""
-    is_fresh = freshness == "Fresh"
-    is_moderate = freshness == "Moderate"
-    is_rotten = freshness == "Rotten"
-    is_ood = freshness == "N/A" or "not a fruit" in fruit_name.lower()
+    """Displays the fruit detection result."""
 
-    if is_ood:
-        card_class = "result-ood"
-        badge_class = "badge-rotten"
-        status_text = "🚫 REJECTED — FOREIGN OBJECT"
-    elif is_fresh:
-        card_class = "result-fresh"
-        badge_class = "badge-fresh"
-        status_text = "🟢 APPROVED — FRESH & HEALTHY"
-    elif is_moderate:
-        card_class = "result-moderate"
-        badge_class = "badge-moderate"
-        status_text = "🟡 CAUTION — MODERATE CONDITION"
-    else:
-        card_class = "result-rotten"
-        badge_class = "badge-rotten"
-        status_text = "🔴 DISQUALIFIED — SPOILED / ROTTEN"
+    status_config = {
+        "Fresh": ("🟢 FRESH & HEALTHY", "result-fresh"),
+        "Moderate": ("🟡 MODERATE CONDITION", "result-moderate"),
+        "Rotten": ("🔴 SPOILED / ROTTEN", "result-rotten"),
+        "N/A": ("⚪ NOT A RECOGNIZED FRUIT", "result-ood")
+    }
 
-    st.markdown(f"""<div class="result-hero {card_class}">
-<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-<div><span class="{badge_class}">{status_text}</span></div>
-<div style="color: #94a3b8; font-size: 0.88rem; font-weight: 600;">Confidence: <b style="color: #ffffff;">{confidence:.1%}</b></div>
-</div>
-<div style="font-size: 2.2rem; font-weight: 800; color: #ffffff; letter-spacing: -0.5px; margin: 12px 0 6px 0;">{fruit_name.upper()}</div>
-<div style="color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; margin-bottom: 6px;"><b>Surface Assessment:</b> {visual_reason}</div>
-</div>""", unsafe_allow_html=True)
+    status_text, card_class = status_config.get(
+        freshness, ("⚪ UNKNOWN", "result-ood")
+    )
 
-    col_img1, col_img2 = st.columns(2)
-    with col_img1:
-        st.markdown("<div style='font-size: 0.9rem; font-weight: 700; color: #94a3b8; margin-bottom: 6px;'>📷 SPECIMEN IMAGE</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"""
+        <div class="result-hero {card_class}">
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; flex-wrap:wrap; gap:10px;">
+                <span style="font-weight:700;">{status_text}</span>
+                <span>Confidence: <b>{confidence:.1%}</b></span>
+            </div>
+            <div style="font-size:2rem; font-weight:800;
+                        margin:12px 0;">
+                {fruit_name.upper()}
+            </div>
+            <div style="font-size:0.95rem; line-height:1.5;">
+                {visual_reason}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.subheader("Image Inspection")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.caption("Original Fruit Image")
         st.image(image_rgb, use_container_width=True)
 
-    with col_img2:
-        st.markdown("<div style='font-size: 0.9rem; font-weight: 700; color: #94a3b8; margin-bottom: 6px;'>🎯 AI OBJECT DETECTION & SEGMENTATION</div>", unsafe_allow_html=True)
-        if annotated_box_rgb is not None:
-            st.image(annotated_box_rgb, use_container_width=True)
-        else:
-            st.image(image_rgb, use_container_width=True)
-
+    with col2:
+        st.caption("AI Detection Result")
+        st.image(
+            annotated_box_rgb if annotated_box_rgb is not None
+            else image_rgb,
+            use_container_width=True
+        )
 
 def render_quality_breakdown(
     freshness_level: float,
@@ -753,60 +760,32 @@ def render_quality_breakdown(
     surface_defects: float,
     latency_ms: float
 ):
-    """
-    Renders separate, attractive card titled 'Quality Inspection Breakdown'.
-    Displays Freshness Level, Browning Area, Firmness Index, Surface Defects,
-    and Analysis Latency using zero-indentation HTML to eliminate markdown code escaping.
-    """
-    def_color = "#ef4444" if surface_defects > 15.0 else ("#f59e0b" if surface_defects > 5.0 else "#10b981")
-    brown_color = "#ef4444" if browning_area > 15.0 else ("#f59e0b" if browning_area > 5.0 else "#10b981")
-    fresh_w = min(100.0, max(0.0, freshness_level))
-    firm_w = min(100.0, max(0.0, firmness_index * 100.0))
-    def_w = min(100.0, max(0.0, surface_defects))
-    brown_w = min(100.0, max(0.0, browning_area))
+    """Displays fruit quality inspection metrics."""
 
-    breakdown_html = f"""<div class="agri-card" style="margin-top: 18px;">
-<div class="card-title"><span class="icon">🔬</span> Quality Inspection Breakdown</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
-<div>
-<div class="metric-row">
-<div class="metric-name"><span>🌿</span> Freshness Level</div>
-<div class="metric-val" style="color: #34d399;">{freshness_level:.1f}%</div>
-</div>
-<div style="background: rgba(255,255,255,0.08); border-radius: 6px; height: 8px; margin-bottom: 14px; overflow: hidden;">
-<div style="background: linear-gradient(90deg, #059669, #34d399); width: {fresh_w:.1f}%; height: 100%; border-radius: 6px;"></div>
-</div>
-<div class="metric-row">
-<div class="metric-name"><span>🛡️</span> Firmness Index (Solidity)</div>
-<div class="metric-val" style="color: #38bdf8;">{firmness_index:.1%}</div>
-</div>
-<div style="background: rgba(255,255,255,0.08); border-radius: 6px; height: 8px; overflow: hidden;">
-<div style="background: linear-gradient(90deg, #0284c7, #38bdf8); width: {firm_w:.1f}%; height: 100%; border-radius: 6px;"></div>
-</div>
-</div>
-<div>
-<div class="metric-row">
-<div class="metric-name"><span>🔍</span> Surface Defects Ratio</div>
-<div class="metric-val" style="color: {def_color};">{surface_defects:.1f}%</div>
-</div>
-<div style="background: rgba(255,255,255,0.08); border-radius: 6px; height: 8px; margin-bottom: 14px; overflow: hidden;">
-<div style="background: linear-gradient(90deg, #10b981, {def_color}); width: {def_w:.1f}%; height: 100%; border-radius: 6px;"></div>
-</div>
-<div class="metric-row">
-<div class="metric-name"><span>🍂</span> Browning Area (CIE L*a*b*)</div>
-<div class="metric-val" style="color: {brown_color};">{browning_area:.1f}%</div>
-</div>
-<div style="background: rgba(255,255,255,0.08); border-radius: 6px; height: 8px; overflow: hidden;">
-<div style="background: linear-gradient(90deg, #10b981, {brown_color}); width: {brown_w:.1f}%; height: 100%; border-radius: 6px;"></div>
-</div>
-</div>
-</div>
-<div style="display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 18px; font-size: 0.85rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px;">
-<span>⚡ Analysis Latency:</span>
-<span style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: #6ee7b7; padding: 2px 10px; border-radius: 12px; font-weight: 700;">{latency_ms:.1f} ms ({latency_ms / 1000.0:.2f}s)</span>
-</div>
-</div>"""
-    st.markdown(breakdown_html, unsafe_allow_html=True)
+    st.subheader("🔬 Quality Inspection Breakdown")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric("Freshness Level", f"{freshness_level:.1f}%")
+        st.progress(min(100, max(0, freshness_level)) / 100)
+
+        st.metric("Firmness Index", f"{firmness_index:.3f}")
+        st.progress(min(1, max(0, firmness_index)))
+
+        st.metric("Surface Defects", f"{surface_defects:.1f}%")
+        st.progress(min(100, max(0, surface_defects)) / 100)
+
+    with col2:
+        st.metric("Browning Area", f"{browning_area:.1f}%")
+        st.progress(min(100, max(0, browning_area)) / 100)
+
+        st.metric(
+            "Analysis Latency",
+            f"{latency_ms:.1f} ms",
+            help="Time taken to complete image analysis."
+        )
+
 
 
 def render_quick_insights(
@@ -815,23 +794,20 @@ def render_quick_insights(
     recommendation: str,
     analysis_time_s: float
 ):
-    """Renders compact Quick Insights section with zero-indentation strings."""
-    st.markdown("""<div style="font-size: 1.15rem; font-weight: 700; color: #f8fafc; margin: 18px 0 12px 0; display: flex; align-items: center; gap: 8px;"><span>💡</span> Quick Insights</div>""", unsafe_allow_html=True)
+    """Displays final fruit inspection summary."""
 
-    col1, col2, col3, col4 = st.columns(4)
+    st.subheader("💡 Inspection Summary")
+
+    col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown(f"""<div class="insight-card"><div class="insight-label">Overall Status</div><div class="insight-value" style="font-size: 1.15rem;">{status_label}</div><div class="insight-desc">Project-configured quality grading</div></div>""", unsafe_allow_html=True)
+        st.metric("Overall Status", status_label)
+        st.metric("Freshness Score", f"{freshness_score}/100")
 
     with col2:
-        score_color = "#34d399" if freshness_score >= 75 else ("#fbbf24" if freshness_score >= 45 else "#f87171")
-        st.markdown(f"""<div class="insight-card"><div class="insight-label">Freshness Score</div><div class="insight-value" style="color: {score_color};">{freshness_score} / 100</div><div class="insight-desc">Composite quality metric</div></div>""", unsafe_allow_html=True)
+        st.metric("Analysis Time", f"{analysis_time_s:.2f}s")
 
-    with col3:
-        st.markdown(f"""<div class="insight-card"><div class="insight-label">Recommendation</div><div class="insight-desc" style="font-size: 0.84rem; font-weight: 600; color: #f1f5f9; padding-top: 4px;">{recommendation}</div></div>""", unsafe_allow_html=True)
-
-    with col4:
-        st.markdown(f"""<div class="insight-card"><div class="insight-label">Analysis Time</div><div class="insight-value">{analysis_time_s:.2f}s</div><div class="insight-desc">Vision analysis response</div></div>""", unsafe_allow_html=True)
+    st.info(f"**Recommendation:** {recommendation}")
 
 
 def render_history_page():
@@ -916,7 +892,7 @@ if nav_page == "Home":
             # Primary: Configured vision API
             if active_api_key:
                 try:
-                    analysis = analyze_fruit(pil_img, api_key=active_api_key, provider=active_provider)
+                    analysis = analyze_fruit(pil_img, active_api_key)
                     latency_ms = (time.time() - t0) * 1000.0
 
                     fruit_name = analysis.fruit_name
@@ -935,8 +911,9 @@ if nav_page == "Home":
                     detection_successful = True
                 except Exception as err:
                     # Continue only when a local trained model is configured.
-                    st.warning(f"Vision API request failed ({type(err).__name__}); trying the local model if available.")
-
+                   st.error(
+                              f"Vision API error: {type(err).__name__}: {err}"
+                    )
             # Fallback: Local Custom Neural Pipeline
             if not detection_successful:
                 try:
@@ -1010,27 +987,37 @@ if nav_page == "Home":
                 annotated_box_rgb=annotated_box_img
             )
 
-            # 2. Quality Inspection Breakdown Card (ALWAYS SHOWN)
+        # 2. Quality Inspection Breakdown
+
+        if detection_successful:
+
             if freshness_label == "Fresh":
-                freshness_level_val = min(100.0, max(85.0, confidence_val * 100.0))
-                freshness_score_int = int(freshness_level_val)
-                overall_status_str = "Optimal Retail Grade"
-                recommendation_str = "Approved for commercial retail display and direct consumption."
+                freshness_level_val = max(
+                    0.0,
+                    min(100.0, 100.0 - (blemish_pct * 1.5) - (browning_pct * 1.0))
+                )
+                overall_status_str = "Good Quality"
+                recommendation_str = "Suitable for retail display and consumption."
+
             elif freshness_label == "Moderate":
-                freshness_level_val = 65.0
-                freshness_score_int = 65
-                overall_status_str = "Moderate Freshness"
-                recommendation_str = "Minor surface blemishes. Recommended for prompt consumption within 24–48 hours."
+                freshness_level_val = max(
+                    0.0,
+                    min(100.0, 70.0 - (blemish_pct * 0.5) - (browning_pct * 0.5))
+                )
+                overall_status_str = "Moderate Quality"
+                recommendation_str = "Inspect carefully and prioritize early consumption."
+
             elif freshness_label == "Rotten":
-                freshness_level_val = max(5.0, (1.0 - confidence_val) * 100.0)
-                freshness_score_int = int(freshness_level_val)
-                overall_status_str = "Severe Spoilage / Non-Marketable"
-                recommendation_str = "Fungal decay detected. Discard immediately to prevent cross-contamination."
+                freshness_level_val = 20.0
+                overall_status_str = "Poor Quality"
+                recommendation_str = "Not recommended for consumption."
+
             else:
                 freshness_level_val = 0.0
-                freshness_score_int = 0
-                overall_status_str = "Foreign Object"
-                recommendation_str = "Image does not depict a recognizable fruit specimen."
+                overall_status_str = "Unrecognized Object"
+                recommendation_str = "Please upload a recognizable fruit image."
+
+            freshness_score_int = int(round(freshness_level_val))
 
             render_quality_breakdown(
                 freshness_level=freshness_level_val,
@@ -1040,7 +1027,7 @@ if nav_page == "Home":
                 latency_ms=latency_ms
             )
 
-            # 3. Quick Insights Section
+            # 3. Quick Insights
             render_quick_insights(
                 status_label=overall_status_str,
                 freshness_score=freshness_score_int,
