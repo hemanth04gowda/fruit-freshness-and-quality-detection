@@ -10,7 +10,7 @@ A Python and Streamlit application that inspects fruit images using computer vis
 - Segment the fruit from its background.
 - Calculate colour, browning, contour, solidity, and blemish metrics.
 - Use a configured vision API for image-based fruit/freshness analysis.
-- Fall back to the local inference pipeline when the API is unavailable.
+- Fall back to the local inference pipeline when the API is unavailable and compatible trained weights are installed.
 - View inspection history and export it as CSV.
 - Run command-line image, webcam, and augmentation demos.
 
@@ -94,11 +94,11 @@ OPENROUTER_API_KEY=your_openrouter_key
 # GEMINI_MODEL=gemini-2.5-flash
 ```
 
-If both keys are present, OpenRouter is selected first. The API is optional; when it is unavailable the app attempts its local pipeline.
+If both keys are present, OpenRouter is selected first. If the API is unavailable, local inference requires a compatible trained model file under `models/`; without either a working API key or trained weights, prediction cannot run.
 
 ## Model files and datasets
 
-Trained weights, datasets, and generated model artifacts are not included in this repository. Place your compatible trained model and its class-label files in the expected local `models/` structure, or configure the model path in the code. The default local MobileNetV3 fallback is not a substitute for a fruit-specific trained model; evaluate it on a held-out dataset before relying on its predictions.
+Trained weights, datasets, and generated model artifacts are not included in this repository. Place your compatible trained model and its class-label files in the expected local `models/` structure, or configure the model path in the code. The application does not create a random, untrained classifier when model weights are missing. Supply a compatible fruit-specific trained model and evaluate it on a held-out dataset before relying on its predictions.
 
 ## Important limitations
 
