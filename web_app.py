@@ -891,7 +891,7 @@ if nav_page == "Home":
         solidity = cv_metrics["solidity"]
         blemish_pct = cv_metrics["blemish_pct"]
 
-        # 2. Execute Detection Strategy with OpenRouter as Primary
+        # 2. Execute Detection Strategy with the configured vision provider
         fruit_name = ""
         freshness_label = ""
         confidence_val = 0.95
@@ -899,14 +899,14 @@ if nav_page == "Home":
         annotated_box_img = None
         latency_ms = 1800.0
 
-        # Automatic API key resolution (OpenRouter primary from .env)
+        # Automatic API key resolution from the local environment
         openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()\n        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()\n        active_api_key = openrouter_key or gemini_key\n        active_provider = "openrouter" if openrouter_key else "gemini"
 
         with st.spinner("Inspecting fruit with the configured vision service..."):
             detection_successful = False
             t0 = time.time()
 
-            # Primary: OpenRouter / Universal AI
+            # Primary: Configured vision API
             if active_api_key:
                 try:
                     analysis = analyze_fruit(pil_img, api_key=active_api_key, provider=active_provider)
