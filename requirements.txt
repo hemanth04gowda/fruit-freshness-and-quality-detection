@@ -1,15 +1,15 @@
-# Core application and image-processing dependencies
-streamlit
-opencv-python
-numpy
-pandas
-Pillow
-python-dotenv
+# Tested project dependency groups; use Python 3.10 or 3.11.
+streamlit>=1.32
+opencv-python>=4.8
+numpy>=1.24
+pandas>=2.0
+Pillow>=10.0
+python-dotenv>=1.0
 
-# Deep-learning backends
-tensorflow
-torch
-torchvision
+# Local deep-learning inference
+torch>=2.2
+torchvision>=0.17
+tensorflow>=2.15
 
-# Optional object detection support (YOLO)
-ultralytics
+# Optional YOLO object detector support
+ultralytics>=8.2
