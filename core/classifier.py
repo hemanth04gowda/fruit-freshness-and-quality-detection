@@ -150,24 +150,30 @@ class SpoilageClassifier:
             suffix = self.model_path.suffix.lower()
             if suffix in [".keras", ".h5"] or self.framework == "tensorflow":
                 self._init_keras()
-            elif suffix in [".pt", ".pth", ".onnx"] or self.framework == "pytorch":
+            elif suffix in [".pt", ".pth"]:
                 self._init_pytorch()
+            else:
+                raise ValueError(f"Unsupported model format: {suffix}. Use .keras, .h5, .pt, or .pth.")
             else:
                 try:
                     self._init_keras()
                 except Exception:
                     self._init_pytorch()
         else:
-            self._init_pytorch()
+            if self.model_path is None:
+                raise FileNotFoundError(
+                    "No trained fruit model was found. Supply a .keras, .h5, .pt, or .pth model file."
+                )
+            raise FileNotFoundError(f"Model file does not exist: {self.model_path}")
 
     def _init_keras(self):
         """Loads Keras model with CPU thread optimization for edge."""
         try:
             import tensorflow as tf
-        except ImportError:
-            print("[!] Warning: TensorFlow is not installed in the active environment. Falling back to PyTorch MobileNetV3 edge feature extractor.")
-            self._init_pytorch()
-            return
+        except ImportError as exc:
+            raise RuntimeError(
+                "TensorFlow is required to load this Keras model. Install the dependencies from requirements.txt."
+            ) from exc
 
         try:
             tf.config.threading.set_intra_op_parallelism_threads(2)
@@ -235,7 +241,7 @@ class SpoilageClassifier:
         self.torch_device = torch.device(self.device if torch.cuda.is_available() and self.device == "cuda" else "cpu")
 
         num_classes = len(self.class_names)
-        model = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.DEFAULT)
+        model = models.mobilenet_v3_small(weights=None)
         in_features = model.classifier[3].in_features
         model.classifier[3] = torch.nn.Linear(in_features, num_classes)
 
