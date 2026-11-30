@@ -1,0 +1,15 @@
+# Core application and image-processing dependencies
+streamlit
+opencv-python
+numpy
+pandas
+Pillow
+python-dotenv
+
+# Deep-learning backends
+tensorflow
+torch
+torchvision
+
+# Optional object detection support (YOLO)
+ultralytics
