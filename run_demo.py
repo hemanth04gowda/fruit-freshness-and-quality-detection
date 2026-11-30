@@ -9,10 +9,25 @@ import json
 import sys
 from pathlib import Path
 
-# Add project root to sys.path
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+# Register the repository root under the package name used by internal imports.
+import importlib.util
+
+PROJECT_ROOT = Path(__file__).resolve().parent
+if str(PROJECT_ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT.parent))
+
+PACKAGE_NAME = "fruit_grading_system"
+if PACKAGE_NAME not in sys.modules:
+    spec = importlib.util.spec_from_file_location(
+        PACKAGE_NAME,
+        PROJECT_ROOT / "__init__.py",
+        submodule_search_locations=[str(PROJECT_ROOT)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("Could not load the fruit_grading_system package")
+    package = importlib.util.module_from_spec(spec)
+    sys.modules[PACKAGE_NAME] = package
+    spec.loader.exec_module(package)
 
 import cv2
 import numpy as np
@@ -36,7 +51,7 @@ def find_default_model() -> Path:
         PROJECT_ROOT / "models/trained_v9_expanded/best_model_twostage_v9.keras",
         PROJECT_ROOT / "models/trained_v8_fruits/best_model_twostage_dualhead.keras",
         PROJECT_ROOT / "models/trained_v8_fruits/best_model_flat_18class.keras",
-        Path("models/trained_v8_fruits/best_model_twostage_dualhead.keras")
+        PROJECT_ROOT / "models/trained_v8_fruits/best_model_twostage_dualhead.keras"
     ]
     for p in candidates:
         if p.exists():
