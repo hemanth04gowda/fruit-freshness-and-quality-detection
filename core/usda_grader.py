@@ -1,8 +1,8 @@
 """
-AGMARK Fresh Fruit and Vegetable Standards & FSSAI Quality Grading Engine.
-Implements Agricultural Produce (Grading and Marking) Act, 1937 and FSSAI regulatory
-quality grading logic combining deep learning decay detection with precision
-morphological and colorimetric tolerances.
+Project-configured fruit quality grading engine using AGMARK-inspired labels.
+Uses heuristic thresholds informed by AGMARK/FSSAI terminology; it does not implement or certify legal
+grading rules. It combines model output with
+morphological and colour-based measurements.
 """
 
 from dataclasses import dataclass, field
@@ -19,7 +19,7 @@ from .contour_analyzer import ContourFeatures
 
 @dataclass
 class GradingReport:
-    """Detailed audit report and certification for a graded fruit specimen."""
+    """Detailed project inspection report for a graded fruit specimen."""
     grade: AGMARKGrade
     quality_score: float              # 0.0 to 100.0 composite index
     is_marketable: bool               # True if Extra Class, Grade I, Grade II, or Grade III
@@ -34,9 +34,9 @@ class GradingReport:
 
 class AGMARKGrader:
     """
-    Automated fruit quality grading engine adhering strictly to AGMARK
+    Automated project grading engine using configurable thresholds and labels inspired by
     (Agricultural Produce Grading and Marking Act, 1937, Govt. of India)
-    and FSSAI food quality regulations.
+    AGMARK/FSSAI terminology; results are not regulatory certification.
     """
 
     def __init__(self, profiles: Optional[Dict[AGMARKGrade, AGMARKGradingCriteria]] = None):
@@ -50,7 +50,7 @@ class AGMARKGrader:
         fruit_name: str = "Fruit"
     ) -> GradingReport:
         """
-        Grades an individual fruit by evaluating tolerances against AGMARK standards.
+        Grades an individual fruit using the configured project thresholds.
 
         Args:
             color_features: Extracted HSV and browning colorimetry
@@ -146,7 +146,7 @@ class AGMARKGrader:
             and circ_ok_ef
             and shrinkage < max_shrink_ef
         ):
-            audit_notes.append("Certified AGMARK Extra Class (Grade A): Free from decay, blemishes within tolerance, high structural firmness.")
+            audit_notes.append("Assigned project AGMARK-style Extra Class: Free from decay, blemishes within tolerance, high structural firmness.")
             return self._build_report(
                 grade=AGMARKGrade.EXTRA_CLASS,
                 base_score=95.0,
@@ -175,7 +175,7 @@ class AGMARKGrader:
             and circ_ok_fancy
             and shrinkage < (1.05 if is_cluster else 0.60)
         ):
-            audit_notes.append("Certified AGMARK Grade I: Domestic supermarket premium, sound mature produce, aggregate blemishes <= 7.0%.")
+            audit_notes.append("Assigned project AGMARK-style Grade I: Domestic supermarket premium, sound mature produce, aggregate blemishes <= 7.0%.")
             return self._build_report(
                 grade=AGMARKGrade.GRADE_I,
                 base_score=85.0,
@@ -197,7 +197,7 @@ class AGMARKGrader:
             and solidity >= min_solid_no1
             and shrinkage < 0.70
         ):
-            audit_notes.append("Certified AGMARK Grade II: Standard commercial mandi quality, marketable, aggregate blemishes <= 15.0%.")
+            audit_notes.append("Assigned project AGMARK-style Grade II: Standard commercial mandi quality, marketable, aggregate blemishes <= 15.0%.")
             return self._build_report(
                 grade=AGMARKGrade.GRADE_II,
                 base_score=72.0,
@@ -218,7 +218,7 @@ class AGMARKGrader:
             and dl_spoilage_prob <= 0.50
             and solidity >= min_solid_utility
         ):
-            audit_notes.append("Certified AGMARK Grade III: Processing / pulp & discount grade, sound edible flesh, aggregate blemishes <= 25.0%.")
+            audit_notes.append("Assigned project AGMARK-style Grade III: Processing / pulp & discount grade, sound edible flesh, aggregate blemishes <= 25.0%.")
             return self._build_report(
                 grade=AGMARKGrade.GRADE_III,
                 base_score=55.0,
@@ -231,7 +231,7 @@ class AGMARKGrader:
             )
 
         # Default fallback to Substandard / Rejection
-        audit_notes.append("Substandard / Rejection: Exceeds allowable commercial limits under FSSAI regulations.")
+        audit_notes.append("Substandard / Rejection: Exceeds the configured project grading thresholds.")
         return self._build_report(
             grade=AGMARKGrade.REJECTION,
             base_score=30.0,
