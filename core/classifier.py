@@ -145,26 +145,23 @@ class SpoilageClassifier:
         self._yolo_path = yolo_path
 
     def _initialize_backend(self):
-        """Initializes PyTorch or Keras backend depending on model path / availability."""
-        if self.model_path and self.model_path.exists():
-            suffix = self.model_path.suffix.lower()
-            if suffix in [".keras", ".h5"] or self.framework == "tensorflow":
-                self._init_keras()
-            elif suffix in [".pt", ".pth"]:
-                self._init_pytorch()
-            else:
-                raise ValueError(f"Unsupported model format: {suffix}. Use .keras, .h5, .pt, or .pth.")
-            else:
-                try:
-                    self._init_keras()
-                except Exception:
-                    self._init_pytorch()
-        else:
-            if self.model_path is None:
-                raise FileNotFoundError(
-                    "No trained fruit model was found. Supply a .keras, .h5, .pt, or .pth model file."
-                )
+        """Load only a real, compatible trained model; never use random weights."""
+        if self.model_path is None:
+            raise FileNotFoundError(
+                "No trained fruit model was found. Supply a .keras, .h5, .pt, or .pth model file."
+            )
+        if not self.model_path.exists():
             raise FileNotFoundError(f"Model file does not exist: {self.model_path}")
+
+        suffix = self.model_path.suffix.lower()
+        if suffix in {".keras", ".h5"}:
+            self._init_keras()
+        elif suffix in {".pt", ".pth"}:
+            self._init_pytorch()
+        else:
+            raise ValueError(
+                f"Unsupported model format: {suffix}. Use .keras, .h5, .pt, or .pth."
+            )
 
     def _init_keras(self):
         """Loads Keras model with CPU thread optimization for edge."""
