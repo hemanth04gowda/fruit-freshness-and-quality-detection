@@ -2,7 +2,7 @@
 """
 SmartFruit — Fruit Recognition & Freshness Detection Platform.
 Modern, clean, creative, and professional UI for final-year college project presentation.
-OpenRouter ultra-fast vision is primary with seamless fallbacks.
+Optional OpenRouter/Gemini vision analysis with local inference fallback.
 Minimal navigation: Home & History. Zero clutter.
 """
 
@@ -23,50 +23,36 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, ImageOps
 
-# Ensure project root is properly resolved
-_curr = Path(__file__).resolve()
-if (_curr.parent / "fruit_grading_system").exists():
-    PROJECT_ROOT = _curr.parent
-elif (_curr.parent.parent / "fruit_grading_system").exists():
-    PROJECT_ROOT = _curr.parent.parent
-else:
-    PROJECT_ROOT = Path("C:/122122")
+# Resolve the project root from this file; do not depend on a developer's
+# local Windows directory or on the cloned repository's folder name.
+import importlib.util
 
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+PROJECT_ROOT = Path(__file__).resolve().parent
+if str(PROJECT_ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT.parent))
 
-# Attach dedicated virtual environment containing TensorFlow & trained models
-VENV_SITE = PROJECT_ROOT / ".venv" / "Lib" / "site-packages"
-if VENV_SITE.exists() and str(VENV_SITE) not in sys.path:
-    sys.path.insert(0, str(VENV_SITE))
-
-try:
-    import tensorflow as tf
-except ImportError:
-    pass
+PACKAGE_NAME = "fruit_grading_system"
+if PACKAGE_NAME not in sys.modules:
+    spec = importlib.util.spec_from_file_location(
+        PACKAGE_NAME,
+        PROJECT_ROOT / "__init__.py",
+        submodule_search_locations=[str(PROJECT_ROOT)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("Could not load the fruit_grading_system package")
+    package = importlib.util.module_from_spec(spec)
+    sys.modules[PACKAGE_NAME] = package
+    spec.loader.exec_module(package)
 
 from dotenv import load_dotenv  # type: ignore
-load_dotenv(PROJECT_ROOT / ".env", override=True)
-load_dotenv(override=True)
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
-# Module imports
-try:
-    from universal_fruit_detector import analyze_fruit, FruitAnalysis  # type: ignore
-except (ImportError, ModuleNotFoundError):
-    try:
-        from fruit_grading_system.universal_fruit_detector import analyze_fruit, FruitAnalysis  # type: ignore
-    except (ImportError, ModuleNotFoundError):
-        from .universal_fruit_detector import analyze_fruit, FruitAnalysis  # type: ignore
-
-from fruit_grading_system import (  # type: ignore
-    RealTimeEdgePipeline,
-    SpoilageClassifier
-)
+from universal_fruit_detector import analyze_fruit, FruitAnalysis  # type: ignore
+from fruit_grading_system import RealTimeEdgePipeline, SpoilageClassifier  # type: ignore
 from fruit_grading_system.run_demo import find_default_model  # type: ignore
 from fruit_grading_system.core.preprocessor import FruitSegmenter  # type: ignore
 from fruit_grading_system.core.color_analyzer import ColorAnalyzer  # type: ignore
 from fruit_grading_system.core.contour_analyzer import ContourAnalyzer  # type: ignore
-
 
 # =============================================================
 # 1. STREAMLIT PAGE CONFIG & AGRI-TECH EMERALD THEME
@@ -838,7 +824,7 @@ def render_quick_insights(
     col1, col2, col3, col4 = st.columns(4)
 
     with col1:
-        st.markdown(f"""<div class="insight-card"><div class="insight-label">Overall Status</div><div class="insight-value" style="font-size: 1.15rem;">{status_label}</div><div class="insight-desc">Regulatory AGMARK / USDA alignment</div></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="insight-card"><div class="insight-label">Overall Status</div><div class="insight-value" style="font-size: 1.15rem;">{status_label}</div><div class="insight-desc">Project-configured quality grading</div></div>""", unsafe_allow_html=True)
 
     with col2:
         score_color = "#34d399" if freshness_score >= 75 else ("#fbbf24" if freshness_score >= 45 else "#f87171")
@@ -848,7 +834,7 @@ def render_quick_insights(
         st.markdown(f"""<div class="insight-card"><div class="insight-label">Recommendation</div><div class="insight-desc" style="font-size: 0.84rem; font-weight: 600; color: #f1f5f9; padding-top: 4px;">{recommendation}</div></div>""", unsafe_allow_html=True)
 
     with col4:
-        st.markdown(f"""<div class="insight-card"><div class="insight-label">Analysis Time</div><div class="insight-value">{analysis_time_s:.2f}s</div><div class="insight-desc">Ultra-fast OpenRouter response</div></div>""", unsafe_allow_html=True)
+        st.markdown(f"""<div class="insight-card"><div class="insight-label">Analysis Time</div><div class="insight-value">{analysis_time_s:.2f}s</div><div class="insight-desc">Vision analysis response</div></div>""", unsafe_allow_html=True)
 
 
 def render_history_page():
@@ -914,16 +900,16 @@ if nav_page == "Home":
         latency_ms = 1800.0
 
         # Automatic API key resolution (OpenRouter primary from .env)
-        active_api_key = (os.getenv("OPENROUTER_API_KEY", "") or os.getenv("GEMINI_API_KEY", "")).strip()
+        openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()\n        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()\n        active_api_key = openrouter_key or gemini_key\n        active_provider = "openrouter" if openrouter_key else "gemini"
 
-        with st.spinner("⚡ OpenRouter inspecting fruit condition..."):
+        with st.spinner("Inspecting fruit with the configured vision service..."):
             detection_successful = False
             t0 = time.time()
 
             # Primary: OpenRouter / Universal AI
             if active_api_key:
                 try:
-                    analysis = analyze_fruit(pil_img, api_key=active_api_key)
+                    analysis = analyze_fruit(pil_img, api_key=active_api_key, provider=active_provider)
                     latency_ms = (time.time() - t0) * 1000.0
 
                     fruit_name = analysis.fruit_name
