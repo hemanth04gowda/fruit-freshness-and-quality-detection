@@ -1,7 +1,7 @@
 """
 Main CLI demonstration runner for the Fruit Freshness & AGMARK Grading System.
 Supports single image inspection, real-time webcam edge processing, and
-packhouse data augmentation demonstration adhering to Indian AGMARK / FSSAI standards.
+packhouse data augmentation demonstration and project-configured quality grading.
 """
 
 import argparse
@@ -66,7 +66,7 @@ def inspect_image(
     output_path: Path = None,
     show_window: bool = False
 ):
-    """Processes a static fruit image and produces USDA certification report."""
+    """Processes a static fruit image and produces a project inspection report."""
     print(f"\n[+] Loading specimen: {image_path}")
     image = cv2.imread(str(image_path))
     if image is None:
@@ -90,7 +90,7 @@ def inspect_image(
         print("[!] No fruit detected in image. Please check lighting or background.")
         return
 
-    # Print Inspection & AGMARK Certification Report
+    # Print Inspection & Project Quality Report
     print("\n" + "=" * 65)
     print("      AGMARK FRESH PRODUCE INSPECTION REPORT (GOVT. OF INDIA)")
     print("=" * 65)
@@ -105,7 +105,7 @@ def inspect_image(
     print(f"  Solidity / Firmness: {report.solidity:.3f}")
     print(f"  Shrinkage Index:     {report.shrinkage_index:.3f}")
     print("-" * 65)
-    print("REGULATORY CLASSIFICATION (AGMARK / FSSAI):")
+    print("PROJECT GRADE (AGMARK-INSPIRED PROFILES):")
     print(f"  ASSIGNED GRADE:      >>> {report.grade.value} <<<")
     print(f"  Composite Score:     {report.quality_score:.1f} / 100.0")
     print(f"  Marketable Status:   {'PASSED - FRESH RETAIL' if report.is_marketable else 'REJECTED / PROCESSING ONLY'}")
