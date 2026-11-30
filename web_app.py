@@ -379,6 +379,8 @@ st.markdown("""
 def get_custom_pipeline(cache_tag: str = "v19_calibrated_multimodal_20261124"):
     """Loads the custom trained model pipeline and preserves original edge inference."""
     model_path = find_default_model()
+    if model_path is None:
+        raise FileNotFoundError("No trained fruit model was found. Configure OPENROUTER_API_KEY or GEMINI_API_KEY, or add a compatible model under models/.")
     classifier = SpoilageClassifier(model_path=model_path)
     pipeline = RealTimeEdgePipeline(classifier=classifier)
     return pipeline
