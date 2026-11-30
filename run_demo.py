@@ -8,6 +8,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Optional
 
 # Register the repository root under the package name used by internal imports.
 import importlib.util
@@ -45,7 +46,7 @@ from fruit_grading_system import (
 )
 
 
-def find_default_model() -> Path:
+def find_default_model() -> Optional[Path]:
     """Auto-detects pre-trained model in workspace if available."""
     candidates = [
         PROJECT_ROOT / "models/trained_v9_expanded/best_model_twostage_v9.keras",
@@ -74,10 +75,10 @@ def inspect_image(
 
     # Initialize classifier
     resolved_model = model_path or find_default_model()
-    if resolved_model:
-        print(f"[+] Using Deep Learning model: {resolved_model}")
-    else:
-        print("[*] No pre-trained model weights found. Using PyTorch MobileNetV3 edge feature extractor.")
+    if resolved_model is None:
+        print("[!] No trained fruit model found. Supply --model or add a compatible model under models/.")
+        return
+    print(f"[+] Using trained Deep Learning model: {resolved_model}")
 
     classifier = SpoilageClassifier(model_path=resolved_model)
     pipeline = RealTimeEdgePipeline(classifier=classifier)
@@ -131,6 +132,9 @@ def inspect_image(
 def run_webcam(camera_id: int = 0, model_path: Path = None):
     """Runs real-time inspection pipeline over a live camera stream."""
     resolved_model = model_path or find_default_model()
+    if resolved_model is None:
+        print("[!] No trained fruit model found. Supply --model or add a compatible model under models/.")
+        return
     classifier = SpoilageClassifier(model_path=resolved_model)
     pipeline = RealTimeEdgePipeline(classifier=classifier)
 
