@@ -5,9 +5,26 @@ Unit and integration tests for Fruit Freshness & USDA Grading System.
 from pathlib import Path
 import sys
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT.parent) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT.parent))
+
+# Allow tests to run from a clone whose directory is not literally named
+# "fruit_grading_system".
+import importlib.util
+
+PACKAGE_NAME = "fruit_grading_system"
+if PACKAGE_NAME not in sys.modules:
+    spec = importlib.util.spec_from_file_location(
+        PACKAGE_NAME,
+        PROJECT_ROOT / "__init__.py",
+        submodule_search_locations=[str(PROJECT_ROOT)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("Could not load the fruit_grading_system package")
+    package = importlib.util.module_from_spec(spec)
+    sys.modules[PACKAGE_NAME] = package
+    spec.loader.exec_module(package)
 
 import unittest
 import numpy as np
