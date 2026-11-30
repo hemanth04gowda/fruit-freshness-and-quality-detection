@@ -20,7 +20,7 @@ class AGMARKGrade(Enum):
     GRADE_I = "AGMARK Grade I"           # Domestic Supermarket Premium (Blemish <= 7%)
     GRADE_II = "AGMARK Grade II"         # Standard Commercial Mandi Grade (Blemish <= 15%)
     GRADE_III = "AGMARK Grade III"       # Utility / Pulp & Processing Grade (Blemish <= 25%)
-    REJECTION = "Substandard / Rejection"# Spoilage / Unfit for Consumption
+    REJECTION = "Substandard / Rejection"  # Project rejection category
 
     # Backward compatibility aliases for USDAGrade
     EXTRA_FANCY = "AGMARK Extra Class"
@@ -38,7 +38,7 @@ USDAGrade = AGMARKGrade
 class AGMARKGradingCriteria:
     """
     Tolerance thresholds for blemish area, soft rot/decay,
-    morphological solidity, and minimum circularity under AGMARK / FSSAI rules.
+    morphological solidity, and minimum circularity used by the project's grading heuristic.
     """
     # Maximum allowed surface defect/blemish percentage (aggregate area / total area * 100)
     max_blemish_pct: float
