@@ -130,8 +130,8 @@ class GoogleLensFruitEngine:
         self._init_engine()
 
     def _init_engine(self):
-        project_root = Path(__file__).resolve().parent.parent
-        weights_path = Path(r"C:\Users\heman\.cache\torch\hub\checkpoints\mobilenet_v3_small-047dcff4.pth")
+        project_root = Path(__file__).resolve().parent
+        weights_path = Path(torch.hub.get_dir()) / "checkpoints" / "mobilenet_v3_small-047dcff4.pth"
         proto_path = project_root / "models" / "trained_v8_fruits" / "lens_v3_prototypes.npz"
 
         if weights_path.exists():
