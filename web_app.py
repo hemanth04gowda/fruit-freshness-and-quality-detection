@@ -421,15 +421,8 @@ def extract_visual_metrics(active_bgr: np.ndarray) -> dict:
             "seg_success": bool(seg_res.success),
             "seg_res": seg_res
         }
-    except Exception:
-        return {
-            "browning_area_pct": 3.8,
-            "solidity": 0.94,
-            "blemish_pct": 2.2,
-            "ripening_index": 0.91,
-            "seg_success": False,
-            "seg_res": None
-        }
+    except Exception as exc:
+        raise RuntimeError("Computer-vision metric extraction failed.") from exc
 
 
 def run_custom_model_inference(active_bgr, pipeline_instance):
@@ -888,8 +881,15 @@ if nav_page == "Home":
         pil_img = Image.fromarray(rgb_frame)
 
         # 1. Genuine Computer Vision Metrics Extraction (OpenCV)
-        with st.spinner("Analyzing produce surface characteristics..."):
-            cv_metrics = extract_visual_metrics(active_bgr)
+        try:
+            with st.spinner("Analyzing produce surface characteristics..."):
+                cv_metrics = extract_visual_metrics(active_bgr)
+        except Exception as exc:
+            st.error(f"Could not calculate image metrics ({type(exc).__name__}). Please try another image.")
+            st.stop()
+
+        if not cv_metrics["seg_success"]:
+            st.warning("The fruit could not be cleanly separated from the background. Surface measurements may include background pixels.")
 
         browning_pct = cv_metrics["browning_area_pct"]
         solidity = cv_metrics["solidity"]
