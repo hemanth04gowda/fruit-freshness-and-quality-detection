@@ -1,6 +1,6 @@
 """
 Configuration module for the Fruit Freshness Detection & Quality Grading System.
-Defines AGMARK & FSSAI Standards (Govt. of India) and regulatory thresholds,
+Defines project-configured AGMARK-inspired grading thresholds,
 colorimetry parameters, edge processing settings, and model hyper-parameters.
 """
 
@@ -11,10 +11,10 @@ from typing import Tuple, Dict, Any
 
 class AGMARKGrade(Enum):
     """
-    AGMARK Fresh Fruit and Vegetable Standards based on the
+    Project grading categories use terminology inspired by the
     Agricultural Produce (Grading and Marking) Act, 1937
     (Directorate of Marketing & Inspection, Ministry of Agriculture & Farmers Welfare, Govt. of India)
-    and Food Safety and Standards Authority of India (FSSAI) quality regulations.
+    and are not a substitute for commodity-specific official standards or inspection.
     """
     EXTRA_CLASS = "AGMARK Extra Class"   # Export / Grade A (Blemish <= 3%)
     GRADE_I = "AGMARK Grade I"           # Domestic Supermarket Premium (Blemish <= 7%)
@@ -55,7 +55,7 @@ class AGMARKGradingCriteria:
 USDAGradingCriteria = AGMARKGradingCriteria
 
 
-# Official AGMARK Fresh Fruit Grading Profiles (Govt. of India & FSSAI composite standard)
+# Project-defined AGMARK-style profiles; not official commodity-specific tolerances.
 AGMARK_PROFILES: Dict[AGMARKGrade, AGMARKGradingCriteria] = {
     AGMARKGrade.EXTRA_CLASS: AGMARKGradingCriteria(
         max_blemish_pct=3.0,
@@ -90,7 +90,7 @@ AGMARK_PROFILES: Dict[AGMARKGrade, AGMARKGradingCriteria] = {
         max_decay_pct=100.0,
         min_solidity=0.0,
         min_circularity=0.0,
-        description="Substandard / Rejection: Unfit for consumption under FSSAI regulations due to fungal rot, microbial spoilage, or extensive blemishes."
+        description="Project rejection category for extensive visible defects or suspected spoilage; not a food-safety determination."
     )
 }
 
