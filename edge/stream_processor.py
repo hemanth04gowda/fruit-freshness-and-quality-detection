@@ -77,7 +77,7 @@ GRADE_COLORS = {
 class RealTimeEdgePipeline:
     """
     End-to-end edge pipeline orchestrating segmentation, colorimetry,
-    morphological analysis, deep learning inference, and USDA grading.
+    morphological analysis, deep-learning inference, and project quality grading.
     """
 
     def __init__(
@@ -115,7 +115,7 @@ class RealTimeEdgePipeline:
 
         Args:
             bgr_frame: Raw frame from camera or video (H, W, 3)
-            render_hud: Whether to draw HUD graphics and USDA certification onto the frame
+            render_hud: Whether to draw HUD graphics and project grading results onto the frame
 
         Returns:
             Tuple of (output_frame, grading_report, dl_inference_result)
@@ -153,7 +153,7 @@ class RealTimeEdgePipeline:
         else:
             dl_res = self.cached_dl_res
 
-        # 4. USDA Standards Regulatory Evaluation
+        # 4. Project-configured quality evaluation
         report = self.grader.evaluate(
             color_features=color_feats,
             contour_features=contour_feats,
@@ -187,7 +187,7 @@ class RealTimeEdgePipeline:
         dl_res: DLInferenceResult,
         report: GradingReport
     ) -> np.ndarray:
-        """Draws visual diagnostics and USDA certification badge."""
+        """Draws visual diagnostics and a project quality-grade badge."""
         canvas = bgr_frame.copy()
         h, w = canvas.shape[:2]
 
@@ -228,7 +228,7 @@ class RealTimeEdgePipeline:
             reason_text = report.primary_demotion_reason[:38] + "..." if len(report.primary_demotion_reason) > 38 else report.primary_demotion_reason
             cv2.putText(canvas, f"! {reason_text}", (20, 196), font, 0.38, (80, 100, 255), 1, cv2.LINE_AA)
 
-        # 5. Official AGMARK Grade Badge (Top Right)
+        # 5. AGMARK-style Project Grade Badge (Top Right)
         grade_color = GRADE_COLORS.get(report.grade, (200, 200, 200))
         badge_w, badge_h = 260, 68
         bx1, by1 = w - badge_w - 15, 15
@@ -239,7 +239,7 @@ class RealTimeEdgePipeline:
         cv2.rectangle(canvas, (bx1, by1), (bx2, by2), grade_color, 2)
 
         # Grade title
-        cv2.putText(canvas, "AGMARK QUALITY GRADE", (bx1 + 12, by1 + 20), font, 0.40, (180, 180, 180), 1, cv2.LINE_AA)
+        cv2.putText(canvas, "PROJECT QUALITY GRADE", (bx1 + 12, by1 + 20), font, 0.40, (180, 180, 180), 1, cv2.LINE_AA)
         cv2.putText(canvas, report.grade.value, (bx1 + 12, by1 + 46), font, 0.60, grade_color, 2, cv2.LINE_AA)
         cv2.putText(canvas, f"Score: {report.quality_score:.0f}/100", (bx1 + 12, by1 + 62), font, 0.38, (220, 220, 220), 1, cv2.LINE_AA)
 
