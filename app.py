@@ -1,21 +1,25 @@
-"""
-AgriVision Pro | Fruit Grading System Package Entrypoint.
-"""
+"""Streamlit entry point for the Fruit Freshness and Quality Detection app."""
+import importlib.util
+import runpy
 import sys
 from pathlib import Path
 
-CURRENT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = CURRENT_DIR.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+PROJECT_ROOT = Path(__file__).resolve().parent
+PACKAGE_NAME = "fruit_grading_system"
 
-# Attach dedicated virtual environment containing TensorFlow & trained models
-VENV_SITE = PROJECT_ROOT / "Fruit-Freshness-Detection-Using-Machine-Learning-main" / ".venv" / "Lib" / "site-packages"
-if VENV_SITE.exists() and str(VENV_SITE) not in sys.path:
-    sys.path.insert(0, str(VENV_SITE))
+# The GitHub repository directory may have a different name. Register this
+# source tree as the package expected by the project's relative imports.
+if PACKAGE_NAME not in sys.modules:
+    spec = importlib.util.spec_from_file_location(
+        PACKAGE_NAME,
+        PROJECT_ROOT / "__init__.py",
+        submodule_search_locations=[str(PROJECT_ROOT)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("Could not load the fruit_grading_system package")
+    package = importlib.util.module_from_spec(spec)
+    sys.modules[PACKAGE_NAME] = package
+    spec.loader.exec_module(package)
 
-target_script = CURRENT_DIR / "web_app.py"
-
-with open(target_script, "r", encoding="utf-8") as f:
-    code = compile(f.read(), str(target_script), "exec")
-    exec(code, globals())
+# Execute the actual Streamlit page with its own __file__ and package context.
+runpy.run_path(str(PROJECT_ROOT / "web_app.py"), run_name="__main__")
