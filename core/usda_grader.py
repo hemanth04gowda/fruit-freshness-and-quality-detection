@@ -1,8 +1,6 @@
 """
 Project-configured fruit quality grading engine using AGMARK-inspired labels.
-Uses heuristic thresholds informed by AGMARK/FSSAI terminology; it does not implement or certify legal
-grading rules. It combines model output with
-morphological and colour-based measurements.
+Uses heuristic thresholds informed by AGMARK/FSSAI terminology. It does not implement or certify legal grading rules; it combines model output with morphological and colour-based measurements.
 """
 
 from dataclasses import dataclass, field
@@ -28,14 +26,13 @@ class GradingReport:
     browning_index: float             # CIE L*a*b* Browning Index
     solidity: float                   # Structural firmness marker
     shrinkage_index: float            # Moisture loss / wrinkling marker
-    audit_notes: List[str]            # Step-by-step regulatory rule evaluations
+    audit_notes: List[str]            # Step-by-step project-threshold evaluations
     primary_demotion_reason: Optional[str] = None
 
 
 class AGMARKGrader:
     """
     Automated project grading engine using configurable thresholds and labels inspired by
-    (Agricultural Produce Grading and Marking Act, 1937, Govt. of India)
     AGMARK/FSSAI terminology; results are not regulatory certification.
     """
 
@@ -59,7 +56,7 @@ class AGMARKGrader:
             fruit_name: Commodity identity (e.g. "Apple", "Orange", "Mango")
 
         Returns:
-            GradingReport with assigned grade and regulatory audit notes.
+            GradingReport with assigned grade and project audit notes.
         """
         audit_notes: List[str] = []
         demotion_reasons: List[str] = []
