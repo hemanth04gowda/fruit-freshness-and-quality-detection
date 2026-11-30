@@ -140,7 +140,11 @@ def analyze_fruit(image: Image.Image, api_key: str, provider: str = "openrouter"
         raise ValueError("provider must be 'openrouter' or 'gemini'")
 
     data = _extract_json(raw_text)
-    is_fruit = bool(data.get("is_fruit", False))
+    raw_is_fruit = data.get("is_fruit", False)
+    if isinstance(raw_is_fruit, str):
+        is_fruit = raw_is_fruit.strip().lower() in {"true", "yes", "1"}
+    else:
+        is_fruit = bool(raw_is_fruit)
     fruit_name = str(data.get("fruit_name", "Unknown")).strip() or "Unknown"
     freshness = str(data.get("freshness", "N/A")).strip().title()
     if freshness not in {"Fresh", "Moderate", "Rotten", "N/A"}:
