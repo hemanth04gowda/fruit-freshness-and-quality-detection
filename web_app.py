@@ -900,7 +900,10 @@ if nav_page == "Home":
         latency_ms = 1800.0
 
         # Automatic API key resolution from the local environment
-        openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()\n        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()\n        active_api_key = openrouter_key or gemini_key\n        active_provider = "openrouter" if openrouter_key else "gemini"
+        openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
+        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+        active_api_key = openrouter_key or gemini_key
+        active_provider = "openrouter" if openrouter_key else "gemini"
 
         with st.spinner("Inspecting fruit with the configured vision service..."):
             detection_successful = False
