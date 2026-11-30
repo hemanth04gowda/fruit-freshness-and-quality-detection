@@ -92,7 +92,7 @@ def inspect_image(
 
     # Print Inspection & Project Quality Report
     print("\n" + "=" * 65)
-    print("      AGMARK FRESH PRODUCE INSPECTION REPORT (GOVT. OF INDIA)")
+    print("      FRUIT INSPECTION REPORT (PROJECT GRADING PROFILE)")
     print("=" * 65)
     print(f"Specimen:              {image_path.name}")
     print(f"Identified Commodity:  {dl_res.commodity} ({dl_res.condition})")
@@ -100,7 +100,7 @@ def inspect_image(
     print(f"Inference Latency:     {dl_res.latency_ms:.2f} ms")
     print("-" * 65)
     print("PHYSIOLOGICAL & MORPHOLOGICAL METRICS:")
-    print(f"  Aggregate Blemish:   {report.defect_percentage:.2f}% (AGMARK Surface Tolerance)")
+    print(f"  Aggregate Blemish:   {report.defect_percentage:.2f}% (project-configured AGMARK-style threshold)")
     print(f"  Browning Index (BI): {report.browning_index:.2f}")
     print(f"  Solidity / Firmness: {report.solidity:.3f}")
     print(f"  Shrinkage Index:     {report.shrinkage_index:.3f}")
