@@ -74,7 +74,7 @@ class SpoilageClassifier:
         if model_path is None:
             candidates = [
                 Path("models/trained_v8_fruits/best_model_twostage_dualhead.keras"),
-                Path(__file__).resolve().parent.parent.parent / "models/trained_v8_fruits/best_model_twostage_dualhead.keras",
+                Path(__file__).resolve().parents[1] / "models/trained_v8_fruits/best_model_twostage_dualhead.keras",
             ]
             for cand in candidates:
                 if cand.exists():
