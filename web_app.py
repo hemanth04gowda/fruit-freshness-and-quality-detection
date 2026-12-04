@@ -394,7 +394,6 @@ def load_custom_pipeline():
     """Lazily loads the custom pipeline on demand."""
     return get_custom_pipeline(cache_tag="v19_calibrated_multimodal_20261124")
 
-
 from core.visual_analyzer import extract_visual_metrics
 
 def run_custom_model_inference(active_bgr, pipeline_instance):
