@@ -58,7 +58,8 @@ class ContourAnalyzer:
             ContourFeatures dataclass
         """
         if fruit_contour is None or len(fruit_contour) < 5 or fruit_mask is None:
-            return self._empty_features(bgr_image.shape[:2])
+            return self._empty_features((int(bgr_image.shape[0]), int(bgr_image.shape[1])))
+
 
         h, w = bgr_image.shape[:2]
 
@@ -186,12 +187,13 @@ class ContourAnalyzer:
         num_valid_blemishes = 0
         min_defect_area = max(self.config.min_defect_area_px, int(fruit_area * 0.0001))
 
-        for cnt in contours:
+        for  cnt in contours:
             cnt_area = cv2.contourArea(cnt)
             if cnt_area >= min_defect_area:
-                cv2.drawContours(defect_mask, [cnt], -1, 255, thickness=cv2.FILLED)
+                cv2.drawContours(defect_mask, [cnt], -1, (255,), thickness=cv2.FILLED)
                 total_defect_area += cnt_area
                 num_valid_blemishes += 1
+
 
         blemish_pct = float(np.clip((total_defect_area / fruit_area) * 100.0, 0.0, 100.0))
 

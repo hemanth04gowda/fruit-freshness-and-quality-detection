@@ -81,6 +81,7 @@ class TestFruitGradingSystem(unittest.TestCase):
     def test_contour_morphology_metrics(self):
         """Test circularity and solidity on near-perfect synthetic circle."""
         res = self.segmenter.segment(self.synthetic_img)
+        assert res.contour is not None
         contour_feats = self.contour_analyzer.analyze(self.synthetic_img, res.contour, res.mask)
 
         # A circle has circularity ~ 1.0 and solidity ~ 1.0
@@ -92,6 +93,7 @@ class TestFruitGradingSystem(unittest.TestCase):
     def test_usda_grader_extra_fancy(self):
         """Test that pristine fruit meets U.S. Extra Fancy criteria."""
         res = self.segmenter.segment(self.synthetic_img)
+        assert res.contour is not None
         color_feats = self.color_analyzer.analyze(self.synthetic_img, res.mask)
         contour_feats = self.contour_analyzer.analyze(self.synthetic_img, res.contour, res.mask)
 
@@ -110,6 +112,7 @@ class TestFruitGradingSystem(unittest.TestCase):
         """Test that active rot or decay triggers immediate Cull."""
         res = self.segmenter.segment(self.synthetic_img)
         color_feats = self.color_analyzer.analyze(self.synthetic_img, res.mask)
+        assert res.contour is not None
         contour_feats = self.contour_analyzer.analyze(self.synthetic_img, res.contour, res.mask)
 
         # Simulate 85% DL decay probability
@@ -122,6 +125,7 @@ class TestFruitGradingSystem(unittest.TestCase):
 
         self.assertEqual(report.grade, USDAGrade.CULL)
         self.assertFalse(report.is_marketable)
+        assert report.primary_demotion_reason is not None
         self.assertIn("decay", report.primary_demotion_reason.lower())
 
     def test_usda_grader_blemish_tolerances(self):

@@ -5,7 +5,7 @@ and color uniformity across the fruit surface.
 """
 
 from dataclasses import dataclass
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Optional, Tuple
 import cv2
 import numpy as np
 
@@ -32,8 +32,8 @@ class ColorAnalyzer:
     assessment and USDA defect classification.
     """
 
-    def __init__(self, config: ColorimetryConfig = None):
-        self.config = config or ColorimetryConfig()
+    def __init__(self, config: Optional[ColorimetryConfig] = None):
+     self.config = config or ColorimetryConfig()
 
     def analyze(self, bgr_image: np.ndarray, fruit_mask: np.ndarray) -> ColorFeatures:
         """
@@ -63,9 +63,19 @@ class ColorAnalyzer:
         cv2.normalize(val_hist, val_hist, alpha=1.0, norm_type=cv2.NORM_L1)
 
         # 2. Mean and Standard Deviation in masked fruit region
-        mean_hsv, std_hsv = cv2.meanStdDev(hsv, mask=fruit_mask)
-        mean_hsv = tuple(float(m[0]) for m in mean_hsv)
-        std_hsv = tuple(float(s[0]) for s in std_hsv)
+          # 2. Mean and Standard Deviation in masked fruit region
+        mean_arr, std_arr = cv2.meanStdDev(hsv, mask=fruit_mask)
+        mean_hsv: Tuple[float, float, float] = (
+            float(mean_arr[0, 0]),
+            float(mean_arr[1, 0]),
+            float(mean_arr[2, 0]),
+        )
+        std_hsv: Tuple[float, float, float] = (
+            float(std_arr[0, 0]),
+            float(std_arr[1, 0]),
+            float(std_arr[2, 0]),
+        )
+
 
         # 3. Ripening Index (Horticultural chlorophyll degradation to carotenoid/anthocyanin)
         # Green Hue in OpenCV is ~ 35 to 85.

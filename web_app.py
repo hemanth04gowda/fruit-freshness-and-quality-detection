@@ -406,13 +406,21 @@ def extract_visual_metrics(active_bgr: np.ndarray) -> dict:
         ca = ColorAnalyzer()
         cta = ContourAnalyzer()
 
-        if seg_res.success:
+        if seg_res.success and seg_res.contour is not None:
             c_feats = ca.analyze(active_bgr, seg_res.mask)
             ct_feats = cta.analyze(active_bgr, seg_res.contour, seg_res.mask)
         else:
             full_mask = np.full(active_bgr.shape[:2], 255, dtype=np.uint8)
             c_feats = ca.analyze(active_bgr, full_mask)
-            dummy_c = np.array([[[0, 0]], [[active_bgr.shape[1], 0]], [[active_bgr.shape[1], active_bgr.shape[0]]], [[0, active_bgr.shape[0]]]], dtype=np.int32)
+            dummy_c = np.array(
+                [
+                    [[0, 0]],
+                    [[active_bgr.shape[1], 0]],
+                    [[active_bgr.shape[1], active_bgr.shape[0]]],
+                    [[0, active_bgr.shape[0]]],
+                ],
+                dtype=np.int32,
+            )
             ct_feats = cta.analyze(active_bgr, dummy_c, full_mask)
 
         return {
@@ -420,8 +428,8 @@ def extract_visual_metrics(active_bgr: np.ndarray) -> dict:
             "solidity": float(ct_feats.solidity),
             "blemish_pct": float(ct_feats.blemish_area_pct),
             "ripening_index": float(c_feats.ripening_index),
-            "seg_success": bool(seg_res.success),
-            "seg_res": seg_res
+            "seg_success": bool(seg_res.success and seg_res.contour is not None),
+            "seg_res": seg_res,
         }
     except Exception as exc:
         raise RuntimeError("Computer-vision metric extraction failed.") from exc
@@ -702,7 +710,7 @@ def render_detection_card(
     confidence: float,
     defect_pct: float,
     visual_reason: str,
-    annotated_box_rgb: np.ndarray = None
+    annotated_box_rgb: np.ndarray | None = None
 ):
     """Displays the fruit detection result."""
 

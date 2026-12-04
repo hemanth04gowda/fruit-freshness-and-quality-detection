@@ -67,7 +67,8 @@ class FruitSegmenter:
         a_channel = lab[:, :, 1].astype(np.float32) - 128.0
         b_channel = lab[:, :, 2].astype(np.float32) - 128.0
         chroma = np.sqrt(a_channel ** 2 + b_channel ** 2)
-        chroma_norm = cv2.normalize(chroma, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        chroma_norm = cv2.normalize(chroma, np.empty_like(chroma), 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+
 
         # 4. Otsu thresholding on both Grayscale and Chroma Saliency
         _, thresh_gray = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
@@ -122,7 +123,8 @@ class FruitSegmenter:
 
         # 7. Create solid filled fruit mask (prevents hollow fruit centers)
         final_mask = np.zeros((h, w), dtype=np.uint8)
-        cv2.drawContours(final_mask, [fruit_contour], -1, 255, thickness=cv2.FILLED)
+        cv2.drawContours(final_mask, [fruit_contour], -1, (255,), thickness=cv2.FILLED)
+
 
         # Smooth edges with slight morphological closing
         final_mask = cv2.morphologyEx(final_mask, cv2.MORPH_CLOSE, self.open_kernel)
@@ -169,7 +171,7 @@ class FruitSegmenter:
             area = cv2.contourArea(largest)
             if area >= (self.config.min_fruit_area_px * 0.5):
                 mask = np.zeros((h, w), dtype=np.uint8)
-                cv2.drawContours(mask, [largest], -1, 255, cv2.FILLED)
+                
                 x, y, bw, bh = cv2.boundingRect(largest)
                 roi = bgr_image[y:y+bh, x:x+bw].copy()
                 seg = cv2.bitwise_and(bgr_image, bgr_image, mask=mask)

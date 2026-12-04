@@ -62,10 +62,11 @@ def find_default_model() -> Optional[Path]:
 
 def inspect_image(
     image_path: Path,
-    model_path: Path = None,
-    output_path: Path = None,
+    model_path: Optional[Path] = None,
+    output_path: Optional[Path] = None,
     show_window: bool = False
 ):
+
     """Processes a static fruit image and produces a project inspection report."""
     print(f"\n[+] Loading specimen: {image_path}")
     image = cv2.imread(str(image_path))
@@ -86,7 +87,7 @@ def inspect_image(
     # Execute processing pass
     annotated_frame, report, dl_res = pipeline.process_frame(image, render_hud=True)
 
-    if report is None:
+    if report is None or dl_res is None:
         print("[!] No fruit detected in image. Please check lighting or background.")
         return
 
@@ -129,7 +130,8 @@ def inspect_image(
         cv2.destroyAllWindows()
 
 
-def run_webcam(camera_id: int = 0, model_path: Path = None):
+def run_webcam(camera_id: int = 0, model_path: Optional[Path] = None):
+
     """Runs real-time inspection pipeline over a live camera stream."""
     resolved_model = model_path or find_default_model()
     if resolved_model is None:
