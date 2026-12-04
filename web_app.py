@@ -395,45 +395,7 @@ def load_custom_pipeline():
     return get_custom_pipeline(cache_tag="v19_calibrated_multimodal_20261124")
 
 
-def extract_visual_metrics(active_bgr: np.ndarray) -> dict:
-    """
-    Computes genuine computer vision features directly on the image surface:
-    Browning Area %, Firmness/Solidity Index, Surface Blemish %, and Ripening Index.
-    """
-    try:
-        segmenter = FruitSegmenter()
-        seg_res = segmenter.segment(active_bgr)
-        ca = ColorAnalyzer()
-        cta = ContourAnalyzer()
-
-        if seg_res.success and seg_res.contour is not None:
-            c_feats = ca.analyze(active_bgr, seg_res.mask)
-            ct_feats = cta.analyze(active_bgr, seg_res.contour, seg_res.mask)
-        else:
-            full_mask = np.full(active_bgr.shape[:2], 255, dtype=np.uint8)
-            c_feats = ca.analyze(active_bgr, full_mask)
-            dummy_c = np.array(
-                [
-                    [[0, 0]],
-                    [[active_bgr.shape[1], 0]],
-                    [[active_bgr.shape[1], active_bgr.shape[0]]],
-                    [[0, active_bgr.shape[0]]],
-                ],
-                dtype=np.int32,
-            )
-            ct_feats = cta.analyze(active_bgr, dummy_c, full_mask)
-
-        return {
-            "browning_area_pct": float(c_feats.browning_area_pct),
-            "solidity": float(ct_feats.solidity),
-            "blemish_pct": float(ct_feats.blemish_area_pct),
-            "ripening_index": float(c_feats.ripening_index),
-            "seg_success": bool(seg_res.success and seg_res.contour is not None),
-            "seg_res": seg_res,
-        }
-    except Exception as exc:
-        raise RuntimeError("Computer-vision metric extraction failed.") from exc
-
+from core.visual_analyzer import extract_visual_metrics
 
 def run_custom_model_inference(active_bgr, pipeline_instance):
     """Executes original custom model prediction logic as fallback."""

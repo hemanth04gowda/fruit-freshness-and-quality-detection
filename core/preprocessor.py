@@ -9,7 +9,7 @@ from typing import Optional, Tuple
 import cv2
 import numpy as np
 
-from ..config import MorphologyConfig
+from config import MorphologyConfig
 
 
 @dataclass

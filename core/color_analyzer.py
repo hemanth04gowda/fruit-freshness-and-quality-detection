@@ -9,7 +9,7 @@ from typing import Dict, Any, Optional, Tuple
 import cv2
 import numpy as np
 
-from ..config import ColorimetryConfig
+from config import ColorimetryConfig
 
 
 @dataclass

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 import numpy as np
 
-from ..config import (
+from config import (
     AGMARKGrade, AGMARK_PROFILES, AGMARKGradingCriteria,
     USDAGrade, USDA_PROFILES, USDAGradingCriteria
 )
